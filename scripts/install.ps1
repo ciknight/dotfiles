@@ -16,7 +16,7 @@ $packages = @(
     'Microsoft.PowerShell',
     'Microsoft.WindowsTerminal',
     'ajeetdsouza.zoxide',
-    'Neovim.Neovim',      # gitconfig editor = 'nvim'
+    'Neovim.Neovim',      # gitconfig editor = 'nvim'；不装 vim，profile.ps1 里 vi/vim 均指向 nvim
     'JesseDuffield.lazygit',
     'junegunn.fzf',
     'BurntSushi.ripgrep.MSVC',  # rg，替代 ag（the_silver_searcher 上游停更）
@@ -50,6 +50,37 @@ if ($failed.Count -gt 0) {
 if (-not (Get-Module -ListAvailable PSFzf)) {
     Write-Host '==> Install-Module PSFzf' -ForegroundColor Cyan
     Install-Module PSFzf -Scope CurrentUser -Force
+}
+
+# npm 全局包（Claude Code 及其 LSP 功能所需的语言服务器，winget 装不到）。
+# Claude Code 本机走 npm 安装而非 winget，避免与已有 npm 版本产生 PATH 冲突。
+if (Get-Command npm -ErrorAction SilentlyContinue) {
+    $npmPackages = @(
+        '@anthropic-ai/claude-code',
+        'pyright',                       # Python LSP
+        'typescript-language-server',    # TS/JS LSP
+        'vscode-langservers-extracted',  # html/css/json/eslint LSP
+        'yaml-language-server',
+        'bash-language-server'
+    )
+    $installed = npm ls -g --depth=0 --parseable 2>$null | ForEach-Object {
+        Split-Path $_ -Leaf
+    }
+    foreach ($pkg in $npmPackages) {
+        # scoped 包（@scope/name）取最后一段，与 npm ls 输出的目录名一致
+        $name = ($pkg -split '/')[-1]
+        if ($installed -contains $name) {
+            Write-Host "    already installed: $pkg" -ForegroundColor Yellow
+        }
+        else {
+            Write-Host "==> npm install -g $pkg" -ForegroundColor Cyan
+            npm install -g $pkg
+            if ($LASTEXITCODE -ne 0) { $failed += $pkg }
+        }
+    }
+}
+else {
+    Write-Host '  npm 不存在，跳过 npm 全局包安装（需先安装 Node.js）' -ForegroundColor Yellow
 }
 
 Write-Host '  software installed.'

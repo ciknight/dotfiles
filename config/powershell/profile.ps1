@@ -5,6 +5,37 @@
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $OutputEncoding = [System.Text.Encoding]::UTF8
 
+# cat：中文编码自适应读取（对齐 nvim fileencodings=utf-8,gb18030 策略）。
+# PS5.1 的 Get-Content 默认按 ANSI(GBK) 解码，PS7 默认按 UTF-8，
+# 各自遇到相反编码的无 BOM 中文文件都会乱码；先严格 UTF-8，失败回退 GB18030。
+# 别名优先级高于函数，须先移除内置 cat 别名
+Remove-Item Alias:cat -Force -ErrorAction SilentlyContinue
+function cat {
+    param(
+        [Parameter(Mandatory, Position = 0, ValueFromPipeline)]
+        [string[]]$Path
+    )
+    process {
+        foreach ($p in $Path) {
+            foreach ($f in (Resolve-Path $p -ErrorAction SilentlyContinue)) {
+                if (-not (Test-Path -LiteralPath $f -PathType Leaf)) {
+                    Get-Content -LiteralPath $f
+                    continue
+                }
+                $bytes = [IO.File]::ReadAllBytes($f)
+                $text = try {
+                    [Text.UTF8Encoding]::new($false, $true).GetString($bytes)  # 严格 UTF-8，非法字节抛异常
+                }
+                catch [Text.DecoderFallbackException] {
+                    [Text.Encoding]::GetEncoding('GB18030').GetString($bytes)   # GBK/GB2312 超集
+                }
+                if ($text.Length -and $text[0] -eq [char]0xFEFF) { $text = $text.Substring(1) }  # 去 UTF-8 BOM
+                $text
+            }
+        }
+    }
+}
+
 # zoxide：z 目录跳转（跨 zsh/bash/powershell 统一）
 if (Get-Command zoxide -ErrorAction SilentlyContinue) {
     Invoke-Expression (& { (zoxide init powershell | Out-String) })
@@ -20,6 +51,10 @@ if ((Get-Command fzf -ErrorAction SilentlyContinue) -and (Get-Module -ListAvaila
 # gl/gcm/gci 与 PowerShell 内置别名冲突（优先级高于函数），需先移除
 Remove-Item Alias:gl, Alias:gcm, Alias:gci -Force -ErrorAction SilentlyContinue
 Set-Alias g git
+
+# vi/vim 统一指向 nvim（Windows 不装 vim，PATH 里的 vim/vi 是 Git 自带的，函数优先级更高会覆盖）
+function vi  { nvim @args }
+function vim { nvim @args }
 function ga { git add @args }
 function gaa { git add . }
 function gst { git status @args }

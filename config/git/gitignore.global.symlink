@@ -135,3 +135,5 @@ id_rsa
 # coc
 .coc/
 .vim/
+
+**/.claude/settings.local.json
