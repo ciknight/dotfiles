@@ -47,7 +47,6 @@ set autoindent
 set smartindent
 set cindent
 set mouse=                                  " 鼠标禁用
-set viminfo+=!                              " 保存全局变量
 set softtabstop=4
 set shiftwidth=4
 set tabstop=4
@@ -168,7 +167,7 @@ set wildignore+=*DS_Store*
 set wildignore+=tmp/**,*/tmp/*
 set cpoptions+=I
 set nrformats=bin,hex,octal,alpha
-set shada='20,<50,s10
+set shada='20,<50,s10,!                     " ! 保存全局变量（viminfo 是 shada 的别名，不能分开设置）
 set inccommand=nosplit
 set wildoptions+=pum
 "}}}
@@ -180,9 +179,7 @@ if has('nvim')
   let g:loaded_node_provider = 0
   let g:loaded_ruby_provider = 0
   let g:loaded_perl_provider = 0
-  let g:loaded_python_provider = 0
-  let g:python_host_skip_check = 1
-  let g:python3_host_skip_check = 1
+  let g:loaded_python3_provider = 0
 endif
 "}}}
 
@@ -209,10 +206,13 @@ set autowriteall
 " ---------------------------------------------------------------------------------------------------------------------
 " 2.14 Indent settings by filetype {{{
 " ---------------------------------------------------------------------------------------------------------------------
-autocmd FileType python setlocal shiftwidth=4 tabstop=4 fo-=t nowrap
-autocmd FileType go setlocal shiftwidth=4 tabstop=4
-autocmd FileType javascript,typescript,sql,json,html,css,xml,yaml,yml,vim,shell,markdown,proto setlocal shiftwidth=2 tabstop=2
-autocmd FileType markdown setlocal fo-=t wrap
+augroup windows_filetype
+  autocmd!
+  autocmd FileType python setlocal shiftwidth=4 tabstop=4 fo-=t nowrap
+  autocmd FileType go setlocal shiftwidth=4 tabstop=4
+  autocmd FileType javascript,typescript,sql,json,html,css,xml,yaml,yml,vim,shell,markdown,proto setlocal shiftwidth=2 tabstop=2
+  autocmd FileType markdown setlocal fo-=t wrap
+augroup END
 "}}}
 
 " ======================================================================================================================
@@ -379,7 +379,10 @@ colorscheme habamax
 match ErrorMsg '^\(<\|=\|>\)\{7\}\([^=].\+\)\?$'
 
 " Fix jsonc comment highlight
-autocmd FileType json syntax match Comment +\/\/.\+$+
+augroup windows_json
+  autocmd!
+  autocmd FileType json syntax match Comment +\/\/.\+$+
+augroup END
 
 " opaque popup
 hi PmenuSel blend=0

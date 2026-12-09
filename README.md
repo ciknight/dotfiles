@@ -37,6 +37,8 @@ settings.json 时不覆盖，请手动合并 `config/windows-terminal/settings.j
 - `Ctrl+t` / `Ctrl+r`：fzf 文件选择 / 历史反向搜索（PSFzf，对齐 zsh）
 - `g` / `gs`：git / git status 别名
 - `Alt+Shift+-` / `Alt+Shift+=`：Windows Terminal 横/竖分屏，`Alt+hjkl` 切换面板
+- nvim：零插件配置，`config/nvim/windows` 链接到 `~/AppData/Local/nvim`
+  （含 GB18030 回退；用 `scripts/verify-nvim-windows.ps1` 校验）
 - 符号链接需要管理员权限或开启 设置->开发者模式，否则自动回退为复制
 
 ### Test your zsh speed

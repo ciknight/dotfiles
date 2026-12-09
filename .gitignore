@@ -12,6 +12,7 @@ plug.vim
 .config/nvim/spell
 !.config/nvim/spell/dictionary.utf-8.add
 !.config/nvim
+config/nvim/windows/spell/*.spl
 
 # ipython
 config/python/ipython/extensions/

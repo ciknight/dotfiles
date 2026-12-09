@@ -14,7 +14,7 @@
 
 - 零插件依赖：文件中不得出现 `plug#`、`Plug '`、`coc`、`easymotion`、`miniyank`、`gitgutter`、`fzf`、`rainbow`、`floaterm`、`nerdcommenter`、`gruvbox`、`NeoSolarized`、`<Plug>(`。
 - 不得改动 `config/nvim/init.vim` 及 `config/nvim/` 下除 `windows/` 外的任何文件。
-- 不得出现 `termencoding`（nvim 0.12 报 E519）。
+- 不得出现 `set termencoding`（nvim 0.12 报 E519）；注释中提及该选项名是允许的。
 - 必须保留 `fileencodings=ucs-bom,utf-8,gb18030,latin1`，顺序不可调整。
 - 不得设置 `shell`、`fileformat`。
 - 路径一律用 `stdpath()` 或 `~` 表达，不得写 `/bin/zsh` 一类的 Unix 绝对路径。
@@ -180,4 +180,16 @@ nvim --headless -c 'lua print("MYVIMRC="..vim.env.MYVIMRC)' -c 'lua print("color
 ```bash
 git add config/nvim/windows/init.vim
 git commit -m "feat(nvim): rewrite Windows config from Unix settings without plugin deps"
+
+---
+
+## 执行后修正（review 阶段）
+
+- `.gitignore` 增加 `config/nvim/windows/spell/*.spl`，避免 `zg` 生成的二进制文件入库
+- `set viminfo+=!` 与 `set shada` 合并为 `set shada='20,<50,s10,!`（nvim 中二者是同一选项）
+- python provider 变量由 `g:loaded_python_provider` 改为 `g:loaded_python3_provider`
+- FileType 缩进与 JSON 高亮 autocmd 收进 augroup，避免重复 source 叠加
+- `syntax/json.vim`、`syntax/python.vim` 改用 `setlocal synmaxcol`，并删除 `verbose set` 回显噪音
+- 新增 `scripts/verify-nvim-windows.ps1` 作为可重复的回归校验
+- `bootstrap.ps1` 的 `Link-File` 在目标已是符号链接时校验指向，指向不符会告警
 ```

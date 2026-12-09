@@ -15,7 +15,15 @@ function Link-File([string]$Source, [string]$Target) {
     if (Test-Path $Target) {
         $item = Get-Item $Target -Force
         if ($item.LinkType -eq 'SymbolicLink') {
-            Write-Ok "already linked: $Target"
+            # 已存在链接时校验指向，避免指错目标却静默跳过
+            $expected = if (Test-Path -LiteralPath $Source) { (Resolve-Path -LiteralPath $Source).Path } else { $Source }
+            $actual   = if (Test-Path -LiteralPath $Target) { (Resolve-Path -LiteralPath $Target).Path } else { "$($item.Target)" }
+            if ($expected -ne $actual) {
+                Write-Host "    链接已存在但指向别处: $Target -> $actual（期望 $expected），请手动修正" -ForegroundColor Yellow
+            }
+            else {
+                Write-Ok "already linked: $Target"
+            }
             return
         }
         $backup = "$Target.backup.$(Get-Date -Format 'yyyyMMddHHmmss')"
