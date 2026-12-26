@@ -19,6 +19,9 @@
 
 ## JS
 --ignore-dir=dist/
+--ignore-dir=public/
+--ignore-dir=build/
+--ignore-dir=.next/
 
 # Vim development
 --ignore-file=match:cscope.out

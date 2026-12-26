@@ -24,7 +24,6 @@
   "diagnostic.enable": true,
   "diagnostic.virtualText": false,
   "diagnostic.checkCurrentLine": true,
-  "diagnostic.separateRelatedInformationAsDiagnostics": true,
   "diagnostic.refreshOnInsertMode": true,
   "diagnostic.messageDelay": 200,
   "diagnostic.enableMessage": "always",
@@ -108,6 +107,7 @@
   "cSpell.userWords": [
     "asyncio",
     "circleci",
+    "deepseek",
     "eval",
     "fenc",
     "grpc",
