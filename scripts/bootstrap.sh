@@ -62,11 +62,14 @@ install_dotfiles () {
 
     local overwrite_all=false backup_all=false skip_all=false
 
-    for src in $(find -H "$DOTFILES_ROOT/config" -maxdepth 2 -name '*.symlink' -not -path '*.git*')
+    for src in $(find -H "$DOTFILES_ROOT/config" -maxdepth 2 -name '*.symlink' -not -path '*.git*' -not -path "$DOTFILES_ROOT/config/git/attributes.symlink")
     do
         dst="$HOME/.$(basename "${src%.*}")"
         link_file "$src" "$dst"
     done
+
+    mkdir -p "$HOME/.config/git"
+    link_file "$DOTFILES_ROOT/config/git/attributes.symlink" "$HOME/.config/git/attributes"
 
     bash ./config/nvim/bootstrap.sh
     bash ./config/python/bootstrap.sh

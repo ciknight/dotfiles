@@ -1,0 +1,6 @@
+# 全局默认：文本文件统一使用 LF
+* text=auto eol=lf
+
+# Windows 批处理需要 CRLF 的例外
+*.bat text eol=crlf
+*.cmd text eol=crlf

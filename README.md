@@ -30,7 +30,7 @@ git clone git@github.com:ciknight/dotfiles F:\code\dotfiles
 
 安装内容（优先 winget）：Git、PowerShell 7、Windows Terminal、zoxide、Neovim、
 lazygit、fzf（+ PSFzf 模块）、ripgrep；
-链接 git 配置与 PowerShell profile（PS 5.1/7 两个路径）；Windows Terminal 已有
+链接 git 配置（含全局行尾规则 `config/git/attributes.symlink` → `~/.config/git/attributes`）与 PowerShell profile（PS 5.1/7 两个路径）；Windows Terminal 已有
 settings.json 时不覆盖，请手动合并 `config/windows-terminal/settings.json`。
 
 - `z <目录>`：目录跳转（zoxide，zsh/PowerShell 通用）

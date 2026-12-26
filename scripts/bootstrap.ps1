@@ -80,6 +80,11 @@ function Install-Dotfiles {
     Link-File "$DotfilesRoot\config\git\gitconfig.local.symlink"  "$HOME\.gitconfig.local"
     Link-File "$DotfilesRoot\config\git\gitignore.global.symlink" "$HOME\.gitignore.global"
     Link-File "$DotfilesRoot\config\git\gitmessage.symlink"       "$HOME\.gitmessage"
+    $gitConfigDir = Join-Path $HOME '.config\git'
+    if (-not (Test-Path $gitConfigDir)) {
+        New-Item -ItemType Directory -Path $gitConfigDir -Force | Out-Null
+    }
+    Link-File "$DotfilesRoot\config\git\attributes.symlink"       "$gitConfigDir\attributes"
 
     # rmux：终端复用（Windows 原生 ConPTY，配置从 tmux.conf 移植）
     Link-File "$DotfilesRoot\config\rmux\rmux.conf.symlink" "$HOME\.rmux.conf"

@@ -35,9 +35,11 @@
     editor = 'nvim'
     safecrlf = false
     excludesfile = ~/.gitignore.global
+    attributesFile = ~/.config/git/attributes
+    autocrlf = input
+    eol = lf
     ignorecase = false
     quotepath = false  # 不会对0×80以上的字符进行quote。中文显示正常
-    autocrlf = false
 [branch]
     autosetuprebase = always # autosetupmerge, which will link the upstream branch each time you create or checkout a new branch.
 [pull]
